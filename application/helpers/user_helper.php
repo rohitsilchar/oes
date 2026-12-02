@@ -83,6 +83,13 @@ if ( ! function_exists('enroll_status'))
 		}
 	}
 }
+// Admin setting: whether pharmacists must add their licence (OCR scan) before using the website
+if ( ! function_exists('is_pharmacist_licence_ocr_required'))
+{
+	function is_pharmacist_licence_ocr_required() {
+		return get_settings('pharmacist_licence_ocr') != 'disable';
+	}
+}
 if ( ! function_exists('is_pharmacist_licence_missing'))
 {
 	function is_pharmacist_licence_missing($user_id = null) {
@@ -91,6 +98,10 @@ if ( ! function_exists('is_pharmacist_licence_missing'))
 		$CI->load->database();
 
 		if ($CI->session->userdata('user_login') != 1) {
+			return false;
+		}
+
+		if (!is_pharmacist_licence_ocr_required()) {
 			return false;
 		}
 

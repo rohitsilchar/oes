@@ -526,6 +526,16 @@ class Crud_model extends CI_Model
         } else {
             $this->db->insert('settings', ['key' => 'frontend_status', 'value' => $frontend_status]);
         }
+
+        $pharmacist_licence_ocr = $this->input->post('pharmacist_licence_ocr') == 'disable' ? 'disable' : 'enable';
+        $this->db->where('key', 'pharmacist_licence_ocr');
+        $row = $this->db->get('settings');
+        if ($row->num_rows() > 0) {
+            $this->db->where('key', 'pharmacist_licence_ocr');
+            $this->db->update('settings', ['value' => $pharmacist_licence_ocr]);
+        } else {
+            $this->db->insert('settings', ['key' => 'pharmacist_licence_ocr', 'value' => $pharmacist_licence_ocr]);
+        }
     }
 
     public function update_smtp_settings()
