@@ -83,9 +83,19 @@ if ( ! function_exists('enroll_status'))
 		}
 	}
 }
+if ( ! function_exists('is_pharmacist_ocr_enabled'))
+{
+	function is_pharmacist_ocr_enabled() {
+		return (get_settings('pharmacist_ocr_verification') === 'enable');
+	}
+}
 if ( ! function_exists('is_pharmacist_licence_missing'))
 {
 	function is_pharmacist_licence_missing($user_id = null) {
+		if (!is_pharmacist_ocr_enabled()) {
+			return false;
+		}
+
 		$CI	=&	get_instance();
 		$CI->load->library('session');
 		$CI->load->database();

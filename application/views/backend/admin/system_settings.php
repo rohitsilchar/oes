@@ -178,6 +178,44 @@
         <div class="card">
             <div class="card-body">
                 <div class="col-lg-12">
+                    <?php $is_pharmacist_ocr_enabled = is_pharmacist_ocr_enabled(); ?>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h4 class="header-title mb-0">
+                            <i class="mdi mdi-card-account-details-outline mr-1 text-primary"></i>
+                            <?php echo get_phrase('pharmacist_licence_ocr_verification'); ?>
+                        </h4>
+                        <?php if ($is_pharmacist_ocr_enabled): ?>
+                            <span class="badge badge-success font-12 px-2 py-1"><?php echo get_phrase('enabled'); ?></span>
+                        <?php else: ?>
+                            <span class="badge badge-secondary font-12 px-2 py-1"><?php echo get_phrase('disabled'); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <p class="text-muted font-13 mb-3">
+                        <?php if ($is_pharmacist_ocr_enabled): ?>
+                            <?php echo get_phrase('When enabled, pharmacists must verify their licence via OCR after login before accessing courses.'); ?>
+                        <?php else: ?>
+                            <?php echo get_phrase('When disabled, pharmacist licence OCR is optional and pharmacists can directly log in and access courses.'); ?>
+                        <?php endif; ?>
+                    </p>
+                    <form action="<?php echo site_url('admin/system_settings/toggle_pharmacist_ocr'); ?>" method="post">
+                        <input type="hidden" name="pharmacist_ocr_verification" value="<?php echo $is_pharmacist_ocr_enabled ? 'disable' : 'enable'; ?>">
+                        <?php if ($is_pharmacist_ocr_enabled): ?>
+                            <button type="submit" class="btn btn-danger btn-block">
+                                <i class="mdi mdi-close-circle-outline mr-1"></i> <?php echo get_phrase('disable'); ?>
+                            </button>
+                        <?php else: ?>
+                            <button type="submit" class="btn btn-success btn-block">
+                                <i class="mdi mdi-check-circle-outline mr-1"></i> <?php echo get_phrase('enable'); ?>
+                            </button>
+                        <?php endif; ?>
+                    </form>
+                </div>
+            </div> <!-- end card body-->
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="col-lg-12">
                     <h4 class="mb-3 header-title"><?php echo get_phrase('update_product');?></h4>
 
                     <form action="<?php echo site_url('updater/update'); ?>" method="post" enctype="multipart/form-data">

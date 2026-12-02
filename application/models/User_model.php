@@ -1343,8 +1343,8 @@ class User_model extends CI_Model
                 redirect(site_url('admin/dashboard'), 'refresh');
             } else if ($row->role_id == 2) {
                 $this->session->set_userdata('user_login', '1');
-                if (empty(trim($row->licence_no ?? ''))) {
-                    redirect(site_url('home'), 'refresh');
+                if (is_pharmacist_ocr_enabled() && empty(trim($row->licence_no ?? ''))) {
+                    redirect(site_url('home/profile/user_profile?tab=licence_ocr'), 'refresh');
                 }
                 if($this->session->userdata('url_history')){
                     redirect($this->session->userdata('url_history'), 'refresh');

@@ -2813,6 +2813,21 @@ class Admin extends CI_Controller
             redirect(site_url('admin/system_settings'), 'refresh');
         }
 
+        if ($param1 == 'toggle_pharmacist_ocr') {
+            $status = ($this->input->post('pharmacist_ocr_verification') === 'enable') ? 'enable' : 'disable';
+            $this->db->where('key', 'pharmacist_ocr_verification');
+            $row = $this->db->get('settings');
+            if ($row->num_rows() > 0) {
+                $this->db->where('key', 'pharmacist_ocr_verification');
+                $this->db->update('settings', ['value' => $status]);
+            } else {
+                $this->db->insert('settings', ['key' => 'pharmacist_ocr_verification', 'value' => $status]);
+            }
+            app_cache_flush();
+            $this->session->set_flashdata('flash_message', get_phrase('system_settings_updated'));
+            redirect(site_url('admin/system_settings'), 'refresh');
+        }
+
         if ($param1 == 'logo_upload') {
             move_uploaded_file($_FILES['logo']['tmp_name'], 'assets/backend/logo.png');
             $this->session->set_flashdata('flash_message', get_phrase('backend_logo_updated'));

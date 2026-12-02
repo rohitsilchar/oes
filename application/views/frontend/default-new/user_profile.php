@@ -1,6 +1,7 @@
 <?php $user_details = $this->user_model->get_all_user($this->session->userdata('user_id'))->row_array(); ?>
 <?php $social_links = json_decode($user_details['social_links'] ?? '[]', true) ?: []; ?>
 <?php $has_licence = !empty(trim($user_details['licence_no'] ?? '')); ?>
+<?php $is_ocr_mandatory = is_pharmacist_ocr_enabled(); ?>
 <?php $active_tab = (isset($_GET['tab']) && $_GET['tab'] == 'licence_ocr') ? 'licence_ocr' : 'profile_info'; ?>
 
 <?php include "breadcrumb.php"; ?>
@@ -98,10 +99,12 @@
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link <?php if($active_tab == 'licence_ocr') echo 'active'; ?>" id="licence-ocr-tab" data-bs-toggle="tab" data-bs-target="#licence-ocr-content" type="button" role="tab" aria-controls="licence-ocr-content" aria-selected="<?php echo ($active_tab == 'licence_ocr') ? 'true' : 'false'; ?>">
                                     <i class="fas fa-file-invoice me-2"></i><?php echo site_phrase('Licence Document OCR Scanner'); ?>
-                                    <?php if(!$has_licence): ?>
+                                    <?php if($has_licence): ?>
+                                        <span class="badge bg-success ms-2 font-11 py-1 px-2"><i class="fas fa-check-circle me-1"></i><?php echo site_phrase('Verified'); ?></span>
+                                    <?php elseif($is_ocr_mandatory): ?>
                                         <span class="badge bg-danger ms-2 font-11 py-1 px-2"><i class="fas fa-exclamation-triangle me-1"></i><?php echo site_phrase('Required'); ?></span>
                                     <?php else: ?>
-                                        <span class="badge bg-success ms-2 font-11 py-1 px-2"><i class="fas fa-check-circle me-1"></i><?php echo site_phrase('Verified'); ?></span>
+                                        <span class="badge bg-secondary ms-2 font-11 py-1 px-2"><?php echo site_phrase('Optional'); ?></span>
                                     <?php endif; ?>
                                 </button>
                             </li>
@@ -110,7 +113,7 @@
                         <div class="tab-content" id="profileTabContent">
                             <!-- TAB 1: Profile Info -->
                             <div class="tab-pane fade <?php if($active_tab != 'licence_ocr') echo 'show active'; ?>" id="profile-info-content" role="tabpanel" aria-labelledby="profile-info-tab">
-                                <?php if(!$has_licence): ?>
+                                <?php if(!$has_licence && $is_ocr_mandatory): ?>
                                     <div class="d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm border" style="background: #fff8eb; border-color: #fde68a !important;">
                                         <div class="d-flex align-items-center">
                                             <div class="d-flex align-items-center justify-content-center rounded-circle text-white me-3 shadow-sm" style="width: 42px; height: 42px; min-width: 42px; font-size: 17px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
@@ -175,7 +178,7 @@
                                             <div class="col-md-6 mt-3">
                                                 <label class="text-dark fw-600" for="licence_no">
                                                     <?php echo site_phrase('licence_no'); ?>
-                                                    <?php if(!$has_licence): ?><span class="text-danger">*</span><?php endif; ?>
+                                                    <?php if(!$has_licence && $is_ocr_mandatory): ?><span class="text-danger">*</span><?php endif; ?>
                                                 </label>
                                                 <div class="input-group">
                                                     <span class="input-group-text"><i class="fas fa-certificate text-primary"></i></span>
@@ -256,7 +259,7 @@
                             <!-- TAB 2: Licence Document OCR Scanner -->
                             <div class="tab-pane fade <?php if($active_tab == 'licence_ocr') echo 'show active'; ?>" id="licence-ocr-content" role="tabpanel" aria-labelledby="licence-ocr-tab">
                                 <!-- Status Banner -->
-                                <?php if (!$has_licence): ?>
+                                <?php if (!$has_licence && $is_ocr_mandatory): ?>
                                     <div class="d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm border" style="background: #fff1f2; border-color: #fecdd3 !important;">
                                         <div class="d-flex align-items-center">
                                             <div class="d-flex align-items-center justify-content-center rounded-circle text-white me-3 shadow-sm" style="width: 44px; height: 44px; min-width: 44px; font-size: 18px; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 55%, #9f1239 100%);">
@@ -273,6 +276,21 @@
                                         <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2 font-12 d-none d-md-inline">
                                             <i class="fas fa-lock me-1"></i> Restricted
                                         </span>
+                                    </div>
+                                <?php elseif (!$has_licence): ?>
+                                    <div class="d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm border" style="background: #eff6ff; border-color: #bfdbfe !important;">
+                                        <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center justify-content-center rounded-circle text-white me-3 shadow-sm" style="width: 44px; height: 44px; min-width: 44px; font-size: 18px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                                                <i class="fas fa-id-card"></i>
+                                            </div>
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2 mb-1">
+                                                    <span class="badge bg-primary text-white px-2 py-1 font-11 text-uppercase fw-700"><?php echo site_phrase('Optional'); ?></span>
+                                                    <strong class="text-dark font-14"><?php echo site_phrase('Pharmacist Licence Verification (Optional)'); ?></strong>
+                                                </div>
+                                                <p class="mb-0 text-muted font-13"><?php echo site_phrase('You can optionally upload your state council licence certificate below or enter your licence details. Course access is available without this step.'); ?></p>
+                                            </div>
+                                        </div>
                                     </div>
                                 <?php else: ?>
                                     <div class="d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm border" style="background: #f0fdf4; border-color: #bbf7d0 !important;">
