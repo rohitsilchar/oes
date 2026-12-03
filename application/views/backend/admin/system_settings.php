@@ -112,6 +112,15 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="pharmacist_licence_ocr"><?php echo get_phrase('pharmacist_licence_ocr_required'); ?></label>
+                            <select class="form-control select2" data-toggle="select2" name="pharmacist_licence_ocr" id="pharmacist_licence_ocr">
+                                <option value="enable" <?php if(get_settings('pharmacist_licence_ocr') != "disable") echo 'selected'; ?>><?php echo get_phrase('enable'); ?></option>
+                                <option value="disable" <?php if(get_settings('pharmacist_licence_ocr') == "disable") echo 'selected'; ?>><?php echo get_phrase('disable'); ?></option>
+                            </select>
+                            <small><?php echo get_phrase('when_disabled_pharmacists_without_a_licence_number_can_use_the_website_without_scanning_their_licence'); ?></small>
+                        </div>
+
+                        <div class="form-group">
                             <label for="allowed_device_number_of_loging"><?php echo get_phrase('number_of_authorized_devices'); ?><span class="required">*</span></label>
                             <input type="number" name = "allowed_device_number_of_loging" id = "allowed_device_number_of_loging" class="form-control" value="<?php echo get_settings('allowed_device_number_of_loging');  ?>" min="1" required>
                             <small><?php echo get_phrase('how_many_devices_do_you_want_to_allow_for_logging_in_using_a_single_account'); ?>?</small>
